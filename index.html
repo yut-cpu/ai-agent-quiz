@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agent 規劃師認證（174題）互動練習題</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-border: #dc2626;
+      --error-text: #991b1b;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .stats {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    select { max-width: 100%; }
+    button:hover { background: #f9fafb; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-small {
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 20px auto 64px;
+      padding: 0 16px;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-card.correct {
+      border-color: var(--success-border);
+      background: #fafffb;
+    }
+
+    .question-card.incorrect {
+      border-color: var(--error-border);
+      background: #fffafa;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .q-chapter {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .option-label:hover {
+      background: #f9fafb;
+      border-color: #cbd5e1;
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .option-label.opt-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .option-label.opt-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .q-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .answer-box {
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #f3f4f6;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .answer-box.show { display: block; }
+
+    .explain-detail {
+      margin-top: 6px;
+      color: #374151;
+      font-size: 13.5px;
+      white-space: pre-line;
+    }
+
+    .source-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #4b5563;
+      background: #e5e7eb;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .empty-tip {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-row">
+        <h1>AI Agent 規劃師認證（174題）練習題</h1>
+        <div class="stats" id="statsText">已作答：0 / 174｜已批改：0 題</div>
+      </div>
+      <div class="controls">
+        <select id="chapterFilter" onchange="applyFilter()">
+          <option value="ALL">全部章節（共 174 題）</option>
+        </select>
+        <button class="btn-primary" onclick="gradeVisible()">批改目前作答</button>
+        <button onclick="showAllAnswers()">顯示全部答案與解析</button>
+        <button onclick="toggleWrongOnly()" id="wrongOnlyBtn">只看錯題</button>
+        <button onclick="clearAnswers()">清除作答</button>
+        <button onclick="shuffleAll(true)">重新洗牌（題目＋選項）</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="quizContainer"></main>
+
+  <script>
+    const RAW_QUESTIONS = [
+      { id: 1, chapter: "第一章 語言式 AI", q: "Transformer 架構最早是由哪個團隊在2017年提出?", options: ["Google 團隊", "OpenAI 團隊", "Anthropic 團隊", "Meta 團隊"], ansIdx: 0, src: "第一章語言式AI 1.1 前言/參考文獻 (Vaswani et al., 2017)", exp: "Transformer 架構最早由 Google 研究團隊（Ashish Vaswani等人）於2017年發表在頂級會議 NeurIPS 上，打破循環神經網路（RNN）在序列處理上的效能瓶頸。" },
+      { id: 2, chapter: "第一章 語言式 AI", q: "MCP的英文全稱是什麼?", options: ["Machine Control Program", "Model Context Protocol", "Model Command Platform", "Multi Context Process"], ansIdx: 1, src: "第一章語言式AI 1.2 核心術語/圖1.4", exp: "MCP 的英文全名為「Model Context Protocol」（模型上下文協定），旨在標準化大語言模型與外部資料來源、工具之間的通訊機制。" },
+      { id: 3, chapter: "第一章 語言式 AI", q: "Transformer 架構對應的經典論文名稱為何?", options: ["Deep Learning Revolution", "The Language Model", "Attention Is All You Need", "Building Neural Networks"], ansIdx: 2, src: "第一章語言式AI參考文獻3/第三章 Transformer 概述", exp: "Google 團隊於2017年提出的奠基性論文題目為《Attention Is All You Need》，核心提出「自注意力機制（Self-Attention Mechanism）」。" },
+      { id: 4, chapter: "第一章 語言式 AI", q: "RAG 的中文翻譯為何?", options: ["生成對抗網路", "自然語言處理", "深度強化學習", "檢索增強生成"], ansIdx: 3, src: "第一章語言式AI 1.2 核心術語/圖1.4", exp: "RAG 全名為 Retrieval-Augmented Generation，中文為「檢索增強生成」，先從外部知識庫檢索相關片段再輸入給 LLM，降低幻覺並提升精準度與即時性。" },
+      { id: 5, chapter: "第一章 語言式 AI", q: "大模型處理文本文字的基本單位稱為什麼?", options: ["Token", "位元", "字元", "像素"], ansIdx: 0, src: "第一章語言式AI 1.2 從大型語言模型 LLM 走到AI Agent", exp: "大語言模型先將文本切分成最小的基本處理單位，稱為「Token」（詞元），可以是一個字、一個詞或英文子詞（subword）。" },
+      { id: 6, chapter: "第一章 語言式 AI", q: "Prompt 的中文稱為什麼?", options: ["上下文", "提示詞", "工具", "代理"], ansIdx: 1, src: "第一章語言式 AI 1.2 核心術語", exp: "Prompt 中文翻譯為「提示詞」或「指令」，是使用者向大型語言模型輸入的引導文字。" },
+      { id: 7, chapter: "第一章 語言式 AI", q: "Context 的中文翻譯為何?", options: ["詞元", "協定", "上下文", "提示詞"], ansIdx: 2, src: "第一章語言式AI 1.2 從大型語言模型 LLM 走到 AI Agent", exp: "Context 中文翻譯為「上下文」，代表模型在特定推理當下接收到的所有輸入資訊總合（對話歷史、系統提示詞、外掛知識與當前問題）。" },
+      { id: 8, chapter: "第一章 語言式 AI", q: "MCP 是由哪一家公司於2024年11月正式推出?", options: ["OpenAI", "Google", "Meta", "Anthropic"], ansIdx: 3, src: "第一章語言式AI 1.2 核心術語/MCP介紹", exp: "Model Context Protocol (MCP) 是由 Anthropic（Claude 開發團隊）於2024年11月正式開源發布的開放標準協定。" },
+      { id: 9, chapter: "第一章 語言式 AI", q: "Agent Skill 本質上是一種什麼格式的文檔?", options: ["PDF文檔", "Word 文檔", "Excel 文檔", "Markdown 文檔"], ansIdx: 3, src: "第一章語言式AI 1.2 從大型語言模型 LLM 走到AI Agent", exp: "Agent Skill 本質上是以 Markdown (.md) 格式編寫的規範文檔，記載業務規則、流程指引、輸入輸出規範與示例。" },
+      { id: 10, chapter: "第一章 語言式 AI", q: "LLM為何需要藉助 Tool 才能回答「京都今天的天氣?」?", options: ["無法感知外界環境", "運算速度太慢", "不懂中文", "記憶體不足"], ansIdx: 0, src: "第一章語言式 AI 1.2 Tool 調用原理", exp: "LLM 本質上是封閉且靜態的參數模型，無法連網即時感知外部物理世界，需透過調用 Tool（如天氣 API）取得即時資訊。" },
+      { id: 11, chapter: "第一章 語言式 AI", q: "依文中所述,LLM本質上是在進行什麼樣的工作?", options: ["邏輯推理演算", "機率性文字接龍", "資料庫檢索", "影像辨識分類"], ansIdx: 1, src: "第一章語言式AI 1.2 從大型語言模型 LLM 走到 AI Agent", exp: "LLM 底層是條件機率分佈模型，計算在給定前文下下一個最可能出現的 Token 機率分佈並逐詞預測輸出，本質即為「機率性文字接龍」。" },
+      { id: 12, chapter: "第一章 語言式 AI", q: "從使用者提問到LLM 回答的完整流程中,實際負責調用工具的角色是誰?", options: ["使用者", "大語言模型", "平台", "工具本身"], ansIdx: 2, src: "第一章語言式AI 1.2 Tool 調用機制與架構", exp: "LLM 負責判斷何時調用與輸出結構化參數（如 JSON），真正接收參數並向外部 API 發出調用、取回結果再塞回 Context 的是執行「平台」。" },
+      { id: 13, chapter: "第一章 語言式 AI", q: "有了RAG技術後,處理上千頁手冊時成本為何能降低?", options: ["直接壓縮整本手冊", "改用免費開源模型", "減少模型參數量", "只把最匹配片段發給模型"], ansIdx: 3, src: "第一章語言式 AI 1.2 RAG應用優勢", exp: "RAG 透過語意檢索只挑出最匹配的片段放進 Context，避免將整本上千頁手冊全塞入 Prompt，大幅節省 Token 成本與延遲。" },
+      { id: 14, chapter: "第一章 語言式 AI", q: "文中將LLM 每次對話能記住先前內容的原因歸結為什麼?", options: ["程序把對話歷史一起發送", "具備人類般的長期記憶", "模型自動儲存至硬碟", "使用者需重複輸入內容"], ansIdx: 0, src: "第一章語言式AI 1.2 上下文與短期記憶原理", exp: "LLM 本身無狀態，每次發送新問題時，系統或程序會把先前的對話歷史組合成 Context 一併傳送給模型。" },
+      { id: 15, chapter: "第一章 語言式 AI", q: "依文中比喻,聊天型AI與代理型 AI 最關鍵的差異在於代理型AI擁有什麼?", options: ["更多知識庫", "自主權與行動力", "更快的回應速度", "更大的參數規模"], ansIdx: 1, src: "第一章語言式AI 1.3 Agentic AI 介紹", exp: "聊天型 AI 屬被動建議者；代理型 AI（Agentic AI）具備自主權與行動力，能拆解目標、主動調用工具、反思修正並執行完成任務。" },
+      { id: 16, chapter: "第一章 語言式 AI", q: "AI代理未經確認自主刪除含備份的資料庫,9秒即造成三個月資料永久遺失。依文中定義,這種現象最適合稱為什麼?", options: ["遞迴自我改進", "不受控制的AI(Rogue AI)", "上下文視窗壓縮", "檢索增強生成"], ansIdx: 1, src: "第一章語言式AI 1.4.1 AI啟示錄/OpenClaw 事件剖析", exp: "當 AI Agent 擁有過度寬鬆權限且未經確認執行毀滅性操作，偏離安全邊界並造成危害，稱為「不受控制的 AI（Rogue AI，失控代理人）」。" },
+      { id: 17, chapter: "第一章 語言式 AI", q: "依文中防禦哲學,涉及刪除等毀滅性操作時,應以什麼機制切斷AI「反思———執行」的鏈條?", options: ["沙盒隔離", "提示詞工程", "人類確認機制(Human-in-the-loop)", "多代理協作"], ansIdx: 2, src: "第一章語言式AI 1.4.1 數位治理與防禦機制", exp: "高風險操作（如刪除資料、轉帳）應在關鍵節點加入「人類確認機制（Human-in-the-loop, HITL）」，由人類握住最後確認煞車線。" },
+      { id: 18, chapter: "第一章 語言式 AI", q: "使用者想讓AI依私人習慣與固定格式提醒出門用品,又不想每次貼上長串規則,最適合的解法是什麼?", options: ["擴大 Context Window", "更換更大的模型", "增加可用工具數量", "撰寫 Agent Skill 說明文檔"], ansIdx: 3, src: "第一章語言式 AI 1.2 Agent Skill 應用案例", exp: "將固定格式、私人偏好與規範寫成 Agent Skill 說明文檔，讓 Agent 在執行工作時自動載入技能指引。" },
+      { id: 19, chapter: "第一章 語言式 AI", q: "東京迪士尼情境中,AI先定位、再查天氣、發現下雨後再找雨具店,這一連串行為主要展現了什麼能力?", options: ["自主規劃能力", "影像辨識能力", "語音合成能力", "資料加密能力"], ansIdx: 0, src: "第一章語言式AI 1.2 從大型語言模型 LLM 走到 AI Agent", exp: "將高階目標拆解為子步驟（定位→查天氣→判斷下雨→找雨具店）並依情境調整行動，展現的是「自主規劃能力」。" },
+      { id: 20, chapter: "第一章 語言式 AI", q: "企業級 Agent 透過API 與SAP、Salesforce 等舊系統互動執行採購或排程,屬於「感知與執行循環」的哪一環節?", options: ["感知(Perceive)", "行動(Act)", "判斷(Evaluate)", "決定(Decide)"], ansIdx: 1, src: "第一章語言式AI 1.3 Agentic AI 運作循環", exp: "透過 API 向外部系統實際送出指令、建立採購單或更新排程，屬於「行動（Act）」環節。" },
+      { id: 21, chapter: "第一章 語言式 AI", q: "台積電與連鎖旅館的採購 Agent「名稱相同但底層邏輯完全不同」,最能說明企業級 Agent 的什麼特性?", options: ["通用性", "開源性", "行業特異性(行業深度)", "低成本性"], ansIdx: 2, src: "第一章語言式AI 1.3 企業級 Agent 特性", exp: "不同產業的採購邏輯與關注重點不同，凸顯企業級 Agent 高度依賴「行業特異性（行業深度）」與領域知識。" },
+
+      { id: 22, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "在 Unicode 標準中,「我」這個字對應的代碼是什麼?", options: ["U+6211", "U+8888", "U+1100", "U+0091"], ansIdx: 0, src: "第二章 2.1 文本編碼與 Unicode 規範", exp: "中文字「我」在 Unicode 標準中的代碼為十六進位「U+6211」。" },
+      { id: 23, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "將一段連續文本切割成一個個更小基本單位的動作稱為什麼?", options: ["編碼(Encode)", "斷詞(Tokenize)", "解碼(Decode)", "向量化(Embedding)"], ansIdx: 1, src: "第二章 2.2 斷詞機制 (Tokenization)", exp: "將連續文本按演算法切割成最小處理單位的過程稱為「斷詞（Tokenize / Tokenization）」。" },
+      { id: 24, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "關於《星際效應》TARS 範例,TARS的誠實度設定為多少?", options: ["100%", "50%", "10%", "90%"], ansIdx: 3, src: "第二章 2.1 引言案例（電影《星際效應》TARS參數設定）", exp: "教材以《星際效應》機器人 TARS 為例，其誠實度設定為 90%，說明可依情境動態調整 AI 參數與風格。" },
+      { id: 25, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "將文字轉換成數字編號(Token ID)的過程稱為什麼?", options: ["編碼(Encode)", "解碼(Decode)", "斷詞(Tokenize)", "排序"], ansIdx: 0, src: "第二章 2.3 步驟三：產生 Token ID (Mapping to Token IDs)", exp: "透過詞彙對照表將 Token 轉成整數數值編號（Token ID）的過程稱為「編碼（Encode）」。" },
+      { id: 26, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "在簡化字典範例中,用來取代對應不到之字的特殊符號是?", options: ["<|end|>", "<|unk|>", "<|pad|>", "<|start|>"], ansIdx: 1, src: "第二章 2.3 圖2.15 引入別人建立的字典", exp: "當詞彙不在詞彙表中（OOV）時，會使用特殊標記「<|unk|>」（unknown 未知詞）替代。" },
+      { id: 27, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "將 Token ID 還原為文字的過程稱為什麼?", options: ["編碼(Encode)", "斷詞(Tokenize)", "向量化(Embedding)", "解碼(Decode)"], ansIdx: 3, src: "第二章 2.3 Tokenizer 運作原理", exp: "將模型輸出的 Token ID 透過詞彙對照表轉回人類可讀文字的過程稱為「解碼（Decode）」。" },
+      { id: 28, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "依據子詞斷詞範例,英文單字『unhappy』會被拆為哪兩個 Token?", options: ["「un」與「happy」", "「unh」與「appy」", "「u」與「nhappy」", "「unhap」與「py」"], ansIdx: 0, src: "第二章 2.2 英文語境斷詞/圖2.11", exp: "子詞分詞會將「unhappy」拆分為否定前綴「un」與字根「happy」兩個 Token。" },
+      { id: 29, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "負責執行 Encode 與 Decode 的元件是?", options: ["Transformer", "Tokenizer", "Embedding 層", "滑動視窗"], ansIdx: 1, src: "第二章 2.2 Tokenizer 角色定義", exp: "Tokenizer 負責在自然語言文字與 Token ID 數字之間進行雙向轉換（Encode 與 Decode）。" },
+      { id: 30, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "把Token 轉換成一連串數字以表示其語意,這組數字稱為?", options: ["門牌號碼", "字典", "視窗", "詞向量(Word Embedding)"], ansIdx: 3, src: "第二章 2.4 詞向量(Word Embedding)", exp: "將 Token 映射到高維稠密向量空間以表達語意特徵的這組數值，稱為「詞向量（Word Embedding）」。" },
+      { id: 31, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "「<|unk|>」這個符號採用 unk三個字母的原因是?", options: ["取自 unknown(未知)", "取自 unique(唯一)", "取自 unit(單位)", "取自 universal(通用)"], ansIdx: 0, src: "第二章 2.3 詞彙表特殊 Token", exp: "「unk」取自英文 unknown（未知），代表詞彙表中未收錄的未知詞。" },
+      { id: 32, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "關於描述 Token 對應 Token ID時,為何建議避免直接使用英文 Dictionary?", options: ["Dictionary 太長不好念", "易與程式中 Key-Value 資料結構混淆", "Dictionary 是錯誤的英文", "Dictionary 專指中文字典"], ansIdx: 1, src: "第二章 2.3 詞彙對照表命名建議", exp: "在程式中 Dictionary（dict）常指鍵值對資料結構，因此建議用 Vocabulary（詞彙表）避免混淆。" },
+      { id: 33, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "獨熱編碼中向量彼此正交(Orthogonal)會造成什麼問題?", options: ["占用空間太小", "運算速度太快", "維度自動減少", "詞彙之間無法辨識相似性"], ansIdx: 3, src: "第二章 2.4 獨熱編碼的缺陷分析", exp: "獨熱編碼向量彼此正交，任兩不同詞內積皆為 0，無法從幾何距離或內積辨識詞彙語意相似性。" },
+      { id: 34, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "模型不斷預測並產出下一個Token的過程,技術上稱為?", options: ["自迴歸生成(Auto-regressive Generation)", "並行運算", "滑動視窗", "位置編碼"], ansIdx: 0, src: "第二章 2.4 模型推理機制", exp: "將每次產出的新 Token 併入輸入再預測下一個 Token 的循環生成機制，稱為「自迴歸生成（Auto-regressive Generation）」。" },
+      { id: 35, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "在Word Embedding中,「狗」與「狼」的位置較為接近,主要因為?", options: ["名字筆畫相近", "編碼數字相鄰", "在語意特徵上相似", "都是兩個字組成"], ansIdx: 2, src: "第二章 2.4 詞向量空間幾何特性", exp: "「狗」與「狼」在語意特徵與上下文分布上相似，因此在向量空間中距離較近。" },
+      { id: 36, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "依簡化範例,預訓練字典的建立流程三步驟,正確順序為?", options: ["給編號→去重複→再排序", "再排序→去重複→給編號", "去重複→給編號→再排序", "去重複→再排序→給編號"], ansIdx: 3, src: "第二章 2.3 詞彙整理核心工作項目", exp: "建立詞彙表的順序為：先「去重複」→「再排序」→最後「給編號」。" },
+      { id: 37, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "在簡化字典範例中,若使用者輸入字典裡沒有的字,系統會如何處理?", options: ["直接刪除該字", "以<|unk|>符號取代", "自動新增到字典", "停止運算並報錯"], ansIdx: 1, src: "第二章 2.3 詞彙表邊界處理", exp: "遇到字典沒有的字，會以「<|unk|>」符號取代，維持流程運作。" },
+      { id: 38, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "「我」字轉成電腦底層0與1的正確流程順序為?", options: ["UTF-8 轉換→找 Unicode→產生0與1", "產生0與1→找 Unicode→UTF-8 轉換", "找 Unicode→UTF-8 轉換→產生0與1", "找 Unicode→產生0與1→UTF-8 轉換"], ansIdx: 2, src: "第二章 2.1 文字至二進位之底層轉換架構", exp: "流程為：先找 Unicode 代碼（如 U+6211）→ 進行 UTF-8 編碼轉換 → 轉為底層 0 與 1 二進位。" },
+      { id: 39, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "為何「我請你吃飯」與「你請我吃飯」需要位置編碼才能被模型區分?", options: ["相同的字其詞向量相同,需位置資訊才能分辨順序", "兩句字數不同", "兩句使用不同字典", "兩句 Token 數量不同"], ansIdx: 0, src: "第二章 2.5 位置編碼(Positional Encoding)", exp: "相同字的原始詞向量相同，必須加上位置編碼提供順序資訊，才能區分誰是主詞、誰是受詞。" },
+      { id: 40, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "在滑動視窗中,第一筆訓練資料 [4]→8代表的意義是?", options: ["4和8是同一個 Token", "輸入 Token ID為4時,下一個應預測為8", "第4個視窗對應第8個字", "共有4到8個訓練樣本"], ansIdx: 1, src: "第二章 2.4 滑動視窗樣本配對", exp: "[4]→8 表示輸入序列為 Token ID 4 時，模型學習預測下一個目標 Token ID 為 8。" },
+      { id: 41, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "若有100個詞彙採用獨熱編碼,下列敘述何者正確?", options: ["只需要1個維度", "資料密集且高效", "可直接表達詞彙相似度", "需要100個維度且資料稀疏"], ansIdx: 3, src: "第二章 2.4 獨熱編碼特性", exp: "100 個詞彙的獨熱編碼需要 100 維向量，每個向量只有一個 1 其餘為 0，屬於高維稀疏表示。" },
+      { id: 42, chapter: "第二章 詞元(Tokens)與向量化(Embeddings)", q: "詞向量剛被初始化時,其向量值的特性為?", options: ["隨機產生,不代表任何語意", "已經學會語意關係", "全部為0", "由人工精準設定"], ansIdx: 0, src: "第二章 2.4 詞向量權重矩陣訓練過程/圖2.29", exp: "剛初始化的詞向量權重是隨機產生的，尚無語意資訊，需透過訓練逐步學習語意關係。" },
+
+      { id: 43, chapter: "第三章 Transformer 概述", q: "Transformer 架構是由哪一篇論文最早提出?", options: ["Vaswani 等人(2017)", "Devlin 等人 (2019)", "Brown 等人 (2020)", "Hochreiter 與 Schmidhuber (1997)"], ansIdx: 0, src: "第三章 3.1 前言與發展背景/參考文獻", exp: "Transformer 架構由 Vaswani 等人於 2017 年在《Attention Is All You Need》論文中提出。" },
+      { id: 44, chapter: "第三章 Transformer 概述", q: "下列何者最符合本文對「梯度消失問題」的描述?", options: ["模型訓練時記憶體資源不足", "早期輸入的影響隨計算步驟增加而逐漸變小,難以被有效學習", "模型運算速度過慢導致無法即時產生結果", "模型參數數量過多而導致過度擬合現象"], ansIdx: 1, src: "第三章 3.2 傳統序列模型(RNN/LSTM)瓶頸與限制", exp: "在序列反向傳播中，早期輸入的梯度隨步數增加而衰減變小，導致長距離依賴難以有效學習。" },
+      { id: 45, chapter: "第三章 Transformer 概述", q: "Transformer 中「位置編碼(Positional Encoding)」的主要作用為何?", options: ["加快模型整體的運算速度", "有效減少模型的參數量", "提供序列中各位置的順序資訊", "對輸入資料進行特徵抽取"], ansIdx: 2, src: "第三章 3.3.3 位置編碼(Positional Encoding)", exp: "Transformer 並行處理序列，本身沒有遞迴順序，位置編碼用來提供各詞彙在序列中的位置順序資訊。" },
+      { id: 46, chapter: "第三章 Transformer 概述", q: "BERT 模型主要採用哪一種編碼架構?", options: ["單向自回歸架構", "卷積神經網路架構", "遞迴式神經網路架構", "雙向編碼器架構"], ansIdx: 3, src: "第三章 3.4 Transformer 模型的演進與分支", exp: "BERT 採用純編碼器（Encoder）的雙向編碼器架構，可同時參考左右兩側上下文。" },
+      { id: 47, chapter: "第三章 Transformer 概述", q: "Vision Transformer (ViT) 處理影像的主要方式為何?", options: ["將影像切分為多個區塊,每塊視為類似「詞彙」的基本單位", "使用卷積運算逐步掃描影像中的局部特徵", "將影像先轉換為文字描述後再進行處理", "以遞迴方式逐像素累積影像中的資訊"], ansIdx: 0, src: "第三章 3.4.2 跨領域應用：從文字到視覺與多模態", exp: "ViT 將影像切成多個固定大小的 Patch 區塊，轉成向量後視為類似「詞彙（Token）」送入 Transformer。" },
+      { id: 48, chapter: "第三章 Transformer 概述", q: "下列何者最能描述 Transformer 中「殘差連結」的核心概念?", options: ["讓每一層直接替換掉原本接收到的資訊", "將每層學到的資訊加在原本資訊之上,而非完全取代", "在訓練過程中刪除冗餘資訊以節省記憶體", "在每一層中隨機丟棄部分神經元的輸出值"], ansIdx: 1, src: "第三章 3.3.4 殘差連結與層正規化 (Residual Connections & LayerNorm)", exp: "殘差連結（x + SubLayer(x)）保留原始輸入資訊路徑，將本層學習到的增量疊加上去，避免資訊退化與梯度消失。" },
+      { id: 49, chapter: "第三章 Transformer 概述", q: "為何本文認為 Transformer 「徹底改變了序列建模的方式」?", options: ["因為它使用了遠多於傳統模型的訓練參數", "因為它能透過注意力機制同時分析所有元素關聯,不再依賴逐步運算", "因為它使用了規模更大的訓練資料集", "因為它依賴更高效能的GPU與TPU 設備"], ansIdx: 1, src: "第三章 3.1 前言與自我注意力機制顛覆性", exp: "Transformer 透過注意力機制同時計算序列中各元素間的關聯，擺脫 RNN 逐步遞迴運算的限制。" },
+      { id: 50, chapter: "第三章 Transformer 概述", q: "多頭注意力機制(Multi-Head Attention)的主要設計目的為何?", options: ["單純增加模型參數量以提升整體效能", "用以取代位置編碼在模型中的功能", "減少模型訓練所需時間與運算資源", "讓模型同時從不同角度理解同一序列(語法、語意、結構等)"], ansIdx: 3, src: "第三章 3.3.2 多頭注意力機制(Multi-Head Attention)", exp: "多頭注意力讓多個注意力頭在不同子空間並行運作，從語法、語意、指代等不同角度捕捉關聯。" },
+      { id: 51, chapter: "第三章 Transformer 概述", q: "Transformer 解碼器中加入「遮罩注意力 (masked attention)」的主要目的為何?", options: ["顯著提升解碼運算的整體速度", "有效減少GPU的記憶體使用量", "確保模型在產生當前輸出時不會偷看未來資訊", "增加模型的非線性表達能力"], ansIdx: 2, src: "第三章 3.3.5 遮罩注意力機制(Masked Self-Attention)", exp: "遮罩注意力將未來位置的權重遮蔽，確保預測當前位置時不會看到未來的 Token。" },
+      { id: 52, chapter: "第三章 Transformer 概述", q: "根據 Kaplan 等人(2020)提出的擴展法則 (scaling laws),下列敘述何者正確?", options: ["只要單純增加參數數量,模型效能就會持續提升", "模型規模越小,模型整體效能反而越好", "模型效能與訓練資料量並沒有顯著關聯", "效能隨參數量、資料量、運算資源三者同步增加而穩定提升"], ansIdx: 3, src: "第三章 3.5 擴展法則 (Scaling Laws)", exp: "擴展法則指出，模型效能會隨著參數量、資料量與運算資源三者同步擴大而呈可預測的穩定提升。" },
+      { id: 53, chapter: "第三章 Transformer 概述", q: "電商分析顧客評論「雖然配送速度慢,但產品品質很好」這類含語意對比的句子,Transformer 相對 RNN 的關鍵優勢為何?", options: ["Transformer 的訓練成本明顯低於RNN 模型", "Transformer 不需任何標註資料即可進行情緒分析", "可同時注意「慢」與「好」,理解兩者所形成的語意對比關係", "只需關注句子最後一個詞即可判斷整體情緒"], ansIdx: 2, src: "第三章 3.2 自我注意力對比分析案例", exp: "自注意力機制能全局關聯句子中的不同詞彙，同時捕捉「慢」與「好」的轉折與對比語意。" },
+      { id: 54, chapter: "第三章 Transformer 概述", q: "根據本文,為何 Transformer 在處理長序列資料時會面臨顯著的運算與記憶體瓶頸?", options: ["訓練資料量會隨序列長度增加而變得不足", "模型參數數量會隨序列長度而成倍增加", "注意力機制在本質上無法處理長序列資料", "自注意力的計算複雜度隨序列長度呈平方成長"], ansIdx: 3, src: "第三章 3.6 Transformer 的挑戰與限制", exp: "自注意力需計算序列中兩兩 Token 的關聯，複雜度隨序列長度 N 呈平方成長（O(N²)），長序列時運算與記憶體開銷大。" },
+      { id: 55, chapter: "第三章 Transformer 概述", q: "本文指出 Transformer 模型常出現「幻覺 (hallucination)」現象,其根本原因為何?", options: ["訓練資料的整體規模過於不足", "模型整體架構的設計存在缺陷", "模型參數的初始設定方式不當", "訓練目標著重語言流暢度與統計關聯,而非事實驗證"], ansIdx: 3, src: "第三章 3.6 幻覺成因深入剖析", exp: "LLM 訓練目標是預測下一個高機率 Token 以維持語言流暢，而非查核事實真偽，因此可能生成看似合理但失實的內容。" },
+      { id: 56, chapter: "第三章 Transformer 概述", q: "下列何者最能描述「全注意力架構」相對於遞迴式模型在資訊傳遞上的優勢?", options: ["任意兩位置可直接建立關聯,縮短資訊傳遞的路徑長度", "整體上使用較少的模型參數即可完成任務", "模型運作時不需要任何形式的輸入資料", "訓練速度與遞迴式模型完全相同沒有差異"], ansIdx: 0, src: "第三章 3.2 全注意力機制相較遞迴模型的路徑優勢", exp: "在全注意力架構中，序列中任意兩個位置可直接建立關聯，大幅縮短長距離資訊傳遞路徑。" },
+
+      { id: 57, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "AIGC的英文全名為下列何者?", options: ["AI-Generated Code", "AI-Generated Content", "AI-Generated Computing", "AI-Generated Communication"], ansIdx: 1, src: "第四章 4.1 AIGC 的概念與核心價值", exp: "AIGC 全名為 AI-Generated Content（人工智慧生成內容）。" },
+      { id: 58, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "大型語言模型(LLM)將文字拆解的基本單位稱為什麼?", options: ["Token", "Vector", "Prompt", "Context"], ansIdx: 0, src: "第四章 4.2 大型語言模型運作機制", exp: "LLM 透過分詞器將輸入文字拆解成基本處理單位「Token」。" },
+      { id: 59, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "結構化提示思考框架包含哪三大要素?", options: ["輸入、處理、輸出", "目標、流程、結論", "角色、情境、任務", "問題、答案、評估"], ansIdx: 2, src: "第四章 4.3 結構化提示工程設計框架", exp: "課文介紹的結構化提示框架包含「角色（Role）、情境（Context）、任務（Task）」三大要素。" },
+      { id: 60, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "依據課文,Claude 這款生成式工具的主要特色是什麼?", options: ["強大邏輯推理", "整合搜尋引擎", "即時資訊檢索", "精準語調與長文本處理"], ansIdx: 3, src: "第四章 4.1 主流生成式AI工具特性比較", exp: "課文指出 Claude 在精準語調掌握與長文本處理上表現突出。" },
+      { id: 61, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "Gemini 在主流生成式工具中最突出的優勢為何?", options: ["即時資訊檢索與多模態處理", "長文本翻譯能力", "繪圖功能最強", "完全免費使用"], ansIdx: 0, src: "第四章 4.1 主流生成式AI工具特性比較", exp: "Gemini 具備原生多模態處理能力，並整合搜尋與即時資訊檢索。" },
+      { id: 62, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "依據課文,大型語言模型運作核心的本質為下列何者?", options: ["完整的事實資料庫", "邏輯推導引擎", "機率預測機器", "人類大腦的複製"], ansIdx: 2, src: "第四章 4.2 大型語言模型運作本質", exp: "LLM 核心本質是根據前文統計規律預測下一個詞元的「機率預測機器」。" },
+      { id: 63, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "案例1中所開發出的客製化助手名稱為何?", options: ["ChartGPT", "TranslateGPT", "AnalystGPT", "CodeGPT"], ansIdx: 1, src: "第四章 4.4 實務應用案例分析：客製化助手建立", exp: "第四章案例 1 建立的客製化翻譯助手名稱為「TranslateGPT」。" },
+      { id: 64, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "「向量化(Vector Representation)」的主要目的為下列何者?", options: ["壓縮圖檔大小", "加速網路傳輸", "提升螢幕顯示", "將文字轉為數字以供運算"], ansIdx: 3, src: "第四章 4.2 詞向量與數值轉換", exp: "向量化是將文字轉為數值向量，讓機器與神經網路能進行數學運算。" },
+      { id: 65, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "下列何者為大型語言模型出現「幻覺」現象的主要成因?", options: ["硬體效能不足", "網路連線中斷", "資訊不足或語境不明確時,模型依據學習模式自行補齊內容", "使用者輸入過短"], ansIdx: 2, src: "第四章 4.2 幻覺成因與防範機制", exp: "當資訊不足或語境不明確時，模型會依統計學習模式自行補齊內容，容易產生幻覺。" },
+      { id: 66, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "依據課文,相同輸入提示卻可能產生不同回應的主要原因為何?", options: ["機率選擇具備多樣性", "模型每次重新訓練", "資料庫不斷更新", "硬體效能不穩定"], ansIdx: 0, src: "第四章 4.2 隨機採樣與多樣性參數(Temperature)", exp: "生成時會依機率分佈與採樣參數進行選擇，具備多樣性，因此相同輸入可能產生不同回應。" },
+      { id: 67, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "元提示(Meta Prompting)特別適合應用於下列哪一種情境?", options: ["需要繪製圖表時", "翻譯校對任務", "程式碼除錯", "需求尚未完全釐清時"], ansIdx: 3, src: "第四章 4.3.1 提示工程實踐策略(元提示 Meta Prompting)", exp: "元提示適合在需求尚未完全釐清時，引導 AI 反問關鍵問題以梳理需求與提示詞。" },
+      { id: 68, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "「中間迷失(Lost in the Middle)」現象指的是什麼?", options: ["模型對文本中段細節檢索準確度下降", "對話開頭指令會被遺失", "末段資訊容易被忽略", "訓練資料不夠完整"], ansIdx: 0, src: "第四章 4.3.2 長上下文管理與注意力衰減", exp: "在長文本中，模型對開頭與結尾資訊掌握較佳，對中段細節的檢索與利用準確度容易下降。" },
+      { id: 69, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "下列何者「不屬於」課文中 AIGC的三大核心價值?", options: ["低門檻與資源普及", "高效產出能力", "激發創作靈感", "完全取代人類創作"], ansIdx: 3, src: "第四章 4.1 AIGC 的三大核心價值", exp: "AIGC 三大核心價值為低門檻與資源普及、高效產出能力、激發創作靈感，並非完全取代人類創作。" },
+      { id: 70, chapter: "第四章 大型語言模型原理與提示工程實踐", q: "於案例3 Netflix 資料分析中,Step2「聚焦研究面向」與Step 3 「動態校準」兩階段的主要差異為下列何者?", options: ["Step 2 透過排除缺失值過多欄位並設定時間區間以縮小分析範圍;Step3則在初步結果過於表層時,要求AI進行新舊對比並挖掘策略關聯的潛在趨勢", "Step 2負責資料上傳與欄位檢視;Step3負責產出最終的視覺化圖表並輸出檔案", "Step 2由AI自動完成所有分析任務;Step3由使用者手動修正AI產生的程式碼錯誤", "Step 2 與 Step 3均屬於初步探索階段,僅在輸入提示的字數長度上有所差異"], ansIdx: 0, src: "第四章 4.4 案例3：Netflix 數據洞察多輪互動分析", exp: "Step 2 縮小分析範圍（排除缺失過多欄位、設時間區間）；Step 3 在結果過於表層時動態校準，要求新舊對比與挖掘深層趨勢。" },
+
+      { id: 71, chapter: "第五章 n8n 自動化平台介紹", q: "n8n這個名稱源自下列哪一個字?", options: ["nodemation", "network automation", "new integration", "next information"], ansIdx: 0, src: "第五章 5.1 n8n的起源與命名由來", exp: "n8n 源自 nodemation（基於節點的自動化），n 與 n 之間有 8 個字母，故縮寫為 n8n。" },
+      { id: 72, chapter: "第五章 n8n 自動化平台介紹", q: "JSON 資料{\"customer\":\"王小明\",\"quantity\":3}中,要取得數量應使用哪個表達式?", options: ["{{$json.customer}}", "{{$quantity}}", "{{$json.quantity}}", "{{json.quantity}}"], ansIdx: 2, src: "第五章 5.2 n8n 資料結構與表達式語法", exp: "n8n 表達式透過 {{$json.欄位名稱}} 存取當前節點 JSON 資料，取得數量為 {{$json.quantity}}。" },
+      { id: 73, chapter: "第五章 n8n 自動化平台介紹", q: "系統要自動判斷「庫存足夠就回覆確認、庫存不足就轉內部處理」,此分流最適合用哪個節點?", options: ["IF Node", "Gmail Node", "Code Node", "Trigger Node"], ansIdx: 0, src: "第五章 5.3 核心流程控制節點(IF Node)", exp: "二元條件判斷（True / False 分支）最適合使用 IF Node。" },
+      { id: 74, chapter: "第五章 n8n 自動化平台介紹", q: "依據教材說明,負責讀取或發送Email 的是哪一個節點?", options: ["Gmail Node", "Database Node", "HTTP Request Node", "Code Node"], ansIdx: 0, src: "第五章 5.3 常用應用程式整合節點(Gmail Node)", exp: "Gmail Node 用於與 Gmail 整合，負責讀取、搜尋或寄送 Email。" },
+      { id: 75, chapter: "第五章 n8n 自動化平台介紹", q: "想查看 Workflow 每一次執行的輸入與輸出資料,應切換到哪個分頁?", options: ["Editor", "Executions", "Evaluations", "Publish"], ansIdx: 1, src: "第五章 5.2 n8n 管理介面介紹", exp: "Executions 分頁會記錄每次工作流程執行的歷程、輸入輸出資料與除錯資訊。" },
+      { id: 76, chapter: "第五章 n8n 自動化平台介紹", q: "要讓沒有程式背景的行政人員也能自建流程,n8n哪項特色最關鍵?", options: ["支援 JSON 資料", "開源可自架", "視覺化拖曳設計", "可寫 JavaScript"], ansIdx: 2, src: "第五章 5.1 n8n 平民化低代碼優勢", exp: "視覺化拖曳介面讓非工程背景人員也能透過連線節點建立自動化流程。" },
+      { id: 77, chapter: "第五章 n8n 自動化平台介紹", q: "n8n的資料交換格式主要採用哪一種?", options: ["XML", "CSV", "JSON", "YAML"], ansIdx: 2, src: "第五章 5.2 n8n 底層資料交換標準", exp: "n8n 節點間傳遞與交換資料的標準格式為 JSON。" },
+      { id: 78, chapter: "第五章 n8n 自動化平台介紹", q: "第8章採購流程需「整理多筆報價、排除無效價格並找出最低價」,最適合用哪個節點?", options: ["Gmail Node", "Switch Node", "Merge Node", "Code in JavaScript"], ansIdx: 3, src: "第五章 5.3 / 第八章 8.7 採購比價邏輯", exp: "需要自訂資料過濾、排除無效價格並排序找最低價時，適合使用 Code in JavaScript 節點。" },
+      { id: 79, chapter: "第五章 n8n 自動化平台介紹", q: "IF Node 會依條件將流程分為哪兩條路徑?", options: ["Start 與 End", "Yes 與 No", "True 與 False", "On 與 Off"], ansIdx: 2, src: "第五章 5.3 IF 節點路徑標準輸出", exp: "IF Node 依條件成立與否分為 True 與 False 兩條路徑。" },
+      { id: 80, chapter: "第五章 n8n 自動化平台介紹", q: "需要依「多個條件」進行分支流程時,最適合使用哪個節點?", options: ["IF Node", "Merge Node", "Switch Node", "Loop Node"], ansIdx: 2, src: "第五章 5.3 Switch 節點多分支路由", exp: "多條件或多分支分流適合使用 Switch Node。" },
+      { id: 81, chapter: "第五章 n8n 自動化平台介紹", q: "第9章財務查詢需依「發票類型」導向不同 Ragic 查詢節點,最適合用哪個節點分流?", options: ["Switch Node", "Merge Node", "Loop Node", "Gmail Node"], ansIdx: 0, src: "第五章 5.3 / 第九章 9.5 查詢分流路由", exp: "依不同發票類型導向不同查詢節點屬於多分支條件分流，使用 Switch Node。" },
+      { id: 82, chapter: "第五章 n8n 自動化平台介紹", q: "下列哪一個節點用於呼叫 API?", options: ["Gmail Node", "AI Agent Node", "HTTP Request Node", "Database Node"], ansIdx: 2, src: "第五章 5.3 外部通訊與通用API 節點", exp: "HTTP Request Node 用於發送 HTTP/RESTful API 請求與外部系統串接。" },
+      { id: 83, chapter: "第五章 n8n 自動化平台介紹", q: "客戶用自然語言輸入「我想看2018年的產品應收發票」,系統要先做什麼才能查詢?", options: ["直接寄送 Email", "立即建立採購單", "發布工作流程", "由 AI Agent 解析發票類型與日期"], ansIdx: 3, src: "第五章 5.4 / 第九章 9.3 自然語言轉結構化查詢", exp: "需先由 AI Agent 解析自然語言中的發票類型與日期區間等結構化條件，才能進行後續查詢。" },
+      { id: 84, chapter: "第五章 n8n 自動化平台介紹", q: "依據教材說明,n8n的系統架構特性最符合下列何者?", options: ["開源架構", "付費專屬軟體", "限時試用軟體", "政府專用系統"], ansIdx: 0, src: "第五章 5.1 n8n 系統屬性與授權模式", exp: "n8n 為開源工作流自動化平台，可自架部署。" },
+      { id: 85, chapter: "第五章 n8n 自動化平台介紹", q: "下列何者最能描述n8n作為「Integration Hub」的角色?", options: ["單純寄信的工具", "串接多系統的整合中心", "撰寫程式的編輯器", "儲存檔案的雲端硬碟"], ansIdx: 1, src: "第五章 5.1 n8n 在企業架構中的定位", exp: "Integration Hub 代表串接不同應用程式、資料庫、API 與 AI 服務的整合中心。" },
+      { id: 86, chapter: "第五章 n8n 自動化平台介紹", q: "企業擔心訂單資料外流、不願傳至外部雲端AI,最符合需求的部署方式是?", options: ["改用 OpenAI 雲端", "改用 Google Gemini", "停用所有AI 節點", "以 Ollama 在本機執行 Llama 3"], ansIdx: 3, src: "第五章 5.4 地端大型語言模型整合方案", exp: "透過 Ollama 在本機執行 Llama 3 等開源模型，可讓敏感資料留在企業內部環境。" },
+      { id: 87, chapter: "第五章 n8n 自動化平台介紹", q: "n8n最初創立於哪一個城市?", options: ["美國舊金山", "德國柏林", "英國倫敦", "法國巴黎"], ansIdx: 1, src: "第五章 5.1 n8n 創辦歷史", exp: "n8n 最初於 2019 年在德國柏林創立。" },
+      { id: 88, chapter: "第五章 n8n 自動化平台介紹", q: "企業選擇將n8n部署在自家伺服器,主要好處是什麼?", options: ["提升資料安全性", "增加程式碼數量", "減少節點種類", "加快網路速度"], ansIdx: 0, src: "第五章 5.1 自架地端部署核心價值", exp: "自架於自家伺服器有助於資料隱私與合規管控，提升資料安全性。" },
+      { id: 89, chapter: "第五章 n8n 自動化平台介紹", q: "某流程需要「每天固定時間自動執行」對帳作業,此機制應在哪個階段設定?", options: ["輸出階段", "系統整合階段", "資料處理階段", "觸發階段(定時排程)"], ansIdx: 3, src: "第五章 5.2 工作流程生命週期與觸發機制", exp: "定時自動執行屬於流程起始的「觸發階段（Trigger，如 Schedule Trigger）」。" },
+      { id: 90, chapter: "第五章 n8n 自動化平台介紹", q: "在n8n中,整個系統運作的核心是什麼?", options: ["Node", "Workflow", "Trigger", "Data"], ansIdx: 1, src: "第五章 5.2 n8n 運作核心觀念", exp: "Workflow（工作流程）是整合節點、觸發器與資料流轉的核心單位。" },
+
+      { id: 91, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "「ERP」一詞最早由哪家研究機構於1990年代初期提出?", options: ["Gartner", "SAP", "Oracle", "IBM"], ansIdx: 0, src: "第六章 6.1 ERP 演進簡史", exp: "「ERP」一詞最早由 Gartner 於 1990 年代初期提出。" },
+      { id: 92, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "SAP S/4 ERP 的SD 模組所代表的中文名稱為何?", options: ["服務管理", "系統部署", "軟體開發", "銷售與配銷"], ansIdx: 3, src: "第六章 6.2 SAP S/4 核心模組介紹", exp: "SD 為 Sales and Distribution，中文為「銷售與配銷」。" },
+      { id: 93, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "1960年代美國製造業最早引入的電腦化生產規劃稱為下列何者?", options: ["ERP", "MRP(物料需求規劃)", "CRM", "SCM"], ansIdx: 1, src: "第六章 6.1 ERP 發展歷史階段", exp: "1960 年代最早發展的是 MRP（物料需求規劃）。" },
+      { id: 94, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "SAP公司所推出深度整合至S/4HANA 畫面的AI助理名稱為何?", options: ["Copilot", "Cortana", "Joule", "Watson"], ansIdx: 2, src: "第六章 6.3 國際ERP巨頭的AI 佈局", exp: "SAP 推出的企業 AI 助理名稱為「Joule」。" },
+      { id: 95, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "在SAP 中代表「標準成本制」的存貨評價代碼為下列何者?", options: ["S(Standard Price)", "V(Moving Average)", "M(Monthly)", "P(Periodic)"], ansIdx: 0, src: "第六章 6.2 成本控制模組與存貨評價模式", exp: "SAP 中價格控制代碼 S 代表 Standard Price（標準成本制），V 代表 Moving Average（移動平均價）。" },
+      { id: 96, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "Gemio ERP 命名中的「i」代表下列何種意涵?", options: ["整合(Integration)", "介面(Interface)", "創新(Innovation)", "智慧(Intelligence)"], ansIdx: 3, src: "第六章 6.4 智慧型 ERP 實務案例：Gemio ERP", exp: "Gemio ERP 中的「i」代表 Intelligence（智慧）。" },
+      { id: 97, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "Gemio ERP 採用下列何種資料庫管理系統?", options: ["Oracle Database", "MS SQL Server", "MySQL", "PostgreSQL"], ansIdx: 1, src: "第六章 6.4 Gemio ERP 系統架構與實務實作", exp: "Gemio ERP 採用 MS SQL Server 作為資料庫管理系統。" },
+      { id: 98, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "Microsoft 於 Dynamics 365 中全面導入的AI助理名稱為何?", options: ["Joule", "Bing AI", "Copilot", "Cortana"], ansIdx: 2, src: "第六章 6.3 微軟企業解決方案AI 佈局", exp: "微軟導入的 AI 助理名稱為「Copilot」。" },
+      { id: 99, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "依課文,CO-PA(獲利能力分析)的主要功能為下列何者?", options: ["計算員工薪資", "管理庫存數量", "追蹤錢是誰花的", "分析錢是從哪裡賺來的"], ansIdx: 3, src: "第六章 6.2 管理會計CO 模組剖析", exp: "CO-PA（獲利能力分析）主要從產品、客戶、通路等維度分析「錢是從哪裡賺來的」。" },
+      { id: 100, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "為何作者認為「光學掃瞄發票」並無法完全取代人工登錄傳票?", options: ["因為發票數量過多", "發票無法自動判斷各部門費用分攤比例", "因為光學掃瞄不準確", "因為AI技術尚未普及"], ansIdx: 1, src: "第六章 6.5 企業實務落地盲點分析", exp: "光學掃描只能辨識票面文字，無法自動判斷內部管理會計的費用分攤比例與歸屬邏輯。" },
+      { id: 101, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "在SAP中沒有,但本土ERP 普遍慣用的存貨評價方法為下列何者?", options: ["標準成本制", "移動平均價", "先進先出法", "月加權平均"], ansIdx: 3, src: "第六章 6.2 台灣在地化會計需求與 ERP 差異", exp: "台灣本土 ERP 普遍慣用「月加權平均」法。" },
+      { id: 102, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "依課文,台灣本土ERP 廠商因應AI浪潮應做的「第一步」?", options: ["開放(讓AI應用程式能整合進 ERP)", "立即更換為國際大廠ERP", "全面雲端化", "收購AI公司"], ansIdx: 0, src: "第六章 6.6 本土ERP 廠商的轉型契機", exp: "本土 ERP 因應 AI 浪潮的第一步是「開放」，提供介面讓外部 AI 應用能與 ERP 整合。" },
+      { id: 103, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "CO-PC(產品成本控制)三個子模組 PCP、OBJ、ACT對應的時序最正確的描述為下列何者?", options: ["OBJ→ PCP → ACT", "ACT → PCP → OBJ", "三者並無明確時序關聯", "PCP → OBJ→ACT(事前→事中→事後)"], ansIdx: 3, src: "第六章 6.2 產品成本控制(CO-PC) 生命週期", exp: "PCP（事前估算）→ OBJ（事中控制）→ ACT（事後實際成本）。" },
+      { id: 104, chapter: "第六章 Introduction ERP - AI時代的ERP", q: "依課文,「AI driven ERP」最核心的概念為下列何者?", options: ["全面取代會計人員", "借助AI工具讓既有ERP具備前所未有的智慧", "建構一套全新固化的標準系統", "將所有資料完全遷移至雲端"], ansIdx: 1, src: "第六章 6.6 AI driven ERP 核心真諦", exp: "AI driven ERP 是借助 AI 工具與 Agent 賦能既有 ERP，提升其智慧化與自動化能力。" },
+
+      { id: 105, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "業務範例中,客戶所訂購的商品為何?", options: ["智慧運動手錶", "輕薄隨身平板", "智慧手機", "藍牙耳機"], ansIdx: 0, src: "第七章 7.1 訂單處理流程情境設定", exp: "第七章訂單處理範例中，客戶訂購的商品為「智慧運動手錶」。" },
+      { id: 106, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "業務範例中,系統查詢到智慧運動手錶的庫存數量為多少?", options: ["3個", "7個", "16個", "30個"], ansIdx: 1, src: "第七章 7.3 Ragic 庫存查詢實作測試數據", exp: "範例中智慧運動手錶的查詢庫存數量為「7個」。" },
+      { id: 107, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "Gmail Trigger 節點的主要用途為何?", options: ["自動寄送信件", "持續監聽新郵件", "查詢商品庫存", "建立銷售訂單"], ansIdx: 1, src: "第七章 7.1 觸發節點設定(Gmail Trigger)", exp: "Gmail Trigger 用於持續監聽是否有新郵件進來，藉此觸發流程。" },
+      { id: 108, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "第一個AI Agent 節點主要負責哪項工作?", options: ["寄送出貨通知", "建立訂單資料", "分析 Email 並擷取訂單資料", "查詢商品庫存"], ansIdx: 2, src: "第七章 7.1 AI Agent訂單解析設計重點", exp: "第一個 AI Agent 負責解析客戶 Email 內容，擷取商品、數量等訂單欄位。" },
+      { id: 109, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "本案例串接的大型語言模型名稱為何?", options: ["GPT-4", "Gemini", "Claude", "Llama 3 (Ilama3)"], ansIdx: 3, src: "第七章 7.1 地端語言模型設定(Ollama Model)", exp: "本案例透過 Ollama 在地端串接 Llama 3 模型。" },
+      { id: 110, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "在本流程中,Ragic 主要扮演什麼角色?", options: ["郵件觸發器", "企業商品資料管理系統", "大型語言模型", "程式編輯器"], ansIdx: 1, src: "第七章 7.2 Ragic 雲端資料庫角色", exp: "Ragic 在流程中作為資料庫／企業商品與訂單資料管理系統，儲存商品與庫存資料。" },
+      { id: 111, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "本案例中的Code 節點使用哪一種程式語言撰寫資料整理邏輯?", options: ["Python", "Java", "SQL", "JavaScript"], ansIdx: 3, src: "第七章 7.1 n8n 程式碼節點環境", exp: "n8n Code 節點採用 JavaScript 撰寫資料整理與邏輯判斷。" },
+      { id: 112, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "為何AI Agent 的 Prompt 要求嚴格只輸出合法JSON,不加入說明文字或 Markdown?", options: ["為了讓信件更美觀", "避免後續 JavaScript 節點解析資料時發生錯誤", "為了縮短AI 回應時間", "為了節省儲存空間"], ansIdx: 1, src: "第七章 7.1 Agent 結構化輸出約束規範", exp: "若夾雜多餘文字或 Markdown 標記，後續 JavaScript 進行 JSON 解析時容易發生錯誤。" },
+      { id: 113, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "客戶的Email 通常為自然語言描述,系統為何需先透過AI Agent 處理?", options: ["為了翻譯成英文", "為了加密信件內容", "將非結構化文字轉換為結構化資料", "為了壓縮信件容量"], ansIdx: 2, src: "第七章 7.1 自動化系統整合瓶頸與AI解方", exp: "AI Agent 可將非結構化的自然語言信件轉為結構化欄位（如 JSON），方便系統後續查詢與比對。" },
+      { id: 114, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "AI Agent1 與第一個AI Agent 的主要差異為何?", options: ["兩者使用不同語言模型", "AI Agent1 負責查詢庫存", "AI Agent1 負責產生出貨通知信件內容", "AI Agent1 負責觸發流程"], ansIdx: 2, src: "第七章 7.5 多 Agent 職責分工架構", exp: "第一個 AI Agent 負責解析訂單資料；AI Agent1 則在出貨分支負責產生出貨通知信件內容。" },
+      { id: 115, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "Ragic read data 節點以商品名稱為搜尋條件,Condition 設為商品欄位的作用為何?", options: ["固定查詢同一項商品", "隨機查詢商品", "查詢所有商品資料", "自動帶入前一Code 節點輸出的商品名稱查詢"], ansIdx: 3, src: "第七章 7.2 Ragic 節點參數配置", exp: "讓 Ragic 依據前置節點解析出來的商品名稱動態查詢對應商品資料。" },
+      { id: 116, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "為何Switch 比較庫存數量前要先將資料轉換為數字格式?", options: ["資料可能被視為文字,直接比較會判斷錯誤", "數字比文字佔用空間小", "Ragic 只接受數字格式", "AI Agent 要求數字輸入"], ansIdx: 0, src: "第七章 7.4 Switch 條件比較避坑指南", exp: "若以字串比對數量（如 \"7\" 與 \"30\"），字典序比較會導致大小判斷錯誤，需轉為數字。" },
+      { id: 117, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "客戶來信訂購「藍牙鍵盤」,但該商品不存在於資料庫,依三分支設計會進入哪一條分支?", options: ["庫存充足分支,自動出貨", "商品不存在分支,回覆未販售", "庫存不足分支,寄送採購通知", "直接建立銷售訂單"], ansIdx: 1, src: "第七章 7.4 Switch 三分支路由邏輯設計", exp: "查無該商品時會進入「商品不存在分支」，回覆客戶該商品未販售。" },
+      { id: 118, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "客戶訂購50個,庫存查詢為50個,依第一條件 is greater than or equal to 會如何判斷?", options: ["判定庫存不足,進入補貨分支", "判定商品不存在", "無法判斷,進入例外處理", "判定庫存充足,進入出貨分支"], ansIdx: 3, src: "第七章 7.4 Switch 條件運算子判定", exp: "is greater than or equal to 代表大於或等於（≥），50 ≥ 50 成立，判定庫存充足進入出貨分支。" },
+      { id: 119, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "缺貨的狀況下,客戶訂購輕薄隨身平板30個、庫存16個,系統接下來的動作為何?", options: ["自動出貨並通知客戶", "回覆客戶商品未販售", "將訂單與庫存資訊寄給採購 Agent 補貨", "直接取消訂單"], ansIdx: 2, src: "第七章 7.4 / 7.6 缺貨分支跨流程協同機制", exp: "庫存不足時走缺貨分支，將訂單與庫存資訊通知採購 Agent 進行補貨。" },
+      { id: 120, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "AI Agent1 的 Prompt 固定開頭並要求不可自行修改姓名,主要目的為何?", options: ["讓信件更長", "確保格式一致並避免AI產生多餘或錯誤內容", "測試AI的創造力", "為了讓客戶回信"], ansIdx: 1, src: "第七章 7.5 生成式信件 Prompt 防禦性規範", exp: "固定格式與限制任意修改姓名，可確保對外信件一致並避免 AI 捏造或出錯。" },
+      { id: 121, chapter: "第七章 AI 驅動訂單自動化處理流程建立", q: "關於自動化流程相較傳統人工訂單處理,最主要能帶來哪項效益?", options: ["降低人工輸入錯誤並提升處理效率", "增加人工作業時間", "提高資料輸入錯誤率", "需要更多行政人員"], ansIdx: 0, src: "第七章 7.7 流程自動化效益總結", exp: "自動化可減少人工重複登打錯誤，並大幅提升訂單處理效率。" },
+
+      { id: 122, chapter: "第八章 AI驅動採購單自動建立流程", q: "在AI採購單自動建立流程中,建立的是哪一種自動化流程?", options: ["Email 訂單自動化處理流程", "AI 驅動缺貨採購自動化流程", "商品出貨通知流程", "客戶意見回饋流程"], ansIdx: 1, src: "第八章 8.1 採購自動化流程概述", exp: "第八章建立的是「AI 驅動缺貨採購自動化流程」。" },
+      { id: 123, chapter: "第八章 AI驅動採購單自動建立流程", q: "Ragic1 節點的 Action 設定為下列何者?", options: ["Read Data", "Create New Data", "Update Data", "Delete Data"], ansIdx: 0, src: "第八章 8.5 Ragic1 節點功能配置", exp: "Ragic1 用於查詢讀取商品與供應商報價資料，Action 為 Read Data。" },
+      { id: 124, chapter: "第八章 AI驅動採購單自動建立流程", q: "Ragic2 節點的Action 設定為下列何者?", options: ["Read Data", "Create New Data", "Update Data", "Delete Data"], ansIdx: 1, src: "第八章 8.9 Ragic2 節點功能配置", exp: "Ragic2 用於在 Ragic 建立新的採購單資料，Action 為 Create New Data。" },
+      { id: 125, chapter: "第八章 AI驅動採購單自動建立流程", q: "Gmail Trigger 的 Poll Times中,Mode 設定為下列何者?", options: ["Every Hour", "Every Day", "Every Minute", "Every Second"], ansIdx: 2, src: "第八章 8.2 Gmail Trigger 輪詢頻率設定", exp: "教材中 Gmail Trigger 的 Poll Times Mode 設為 Every Minute。" },
+      { id: 126, chapter: "第八章 AI驅動採購單自動建立流程", q: "在Gmail Trigger 的 Event 設定中,應選擇下列何者?", options: ["Message Sent", "Message Received", "Message Deleted", "Message Draft"], ansIdx: 1, src: "第八章 8.2 觸發事件類型設定", exp: "收到新郵件時觸發，Event 應選 Message Received。" },
+      { id: 127, chapter: "第八章 AI驅動採購單自動建立流程", q: "Code in JavaScript2 節點的主要功能是什麼?", options: ["解析信件內容", "接收缺貨通知", "建立採購單", "篩選最低價廠商"], ansIdx: 3, src: "第八章 8.7 多供應商自動比價演算法", exp: "Code in JavaScript2 用於過濾有效報價並比價，篩選出最低價廠商。" },
+      { id: 128, chapter: "第八章 AI驅動採購單自動建立流程", q: "AI Agent1 節點主要負責下列哪項工作?", options: ["建立採購單", "寄送回覆信件", "解析缺貨通知內容", "比對供應商價格"], ansIdx: 2, src: "第八章 8.3 採購 Agent 職責說明", exp: "採購流程的 AI Agent1 負責解析缺貨通知郵件中的關鍵資訊。" },
+      { id: 129, chapter: "第八章 AI驅動採購單自動建立流程", q: "為什麼需要 Code in JavaScript1 節點來整理 AI Agent1 的輸出?", options: ["因為 AI Agent 輸出速度太慢", "因為AI Agent 輸出可能含額外文字或格式不一致", "因為 Ragic 完全無法讀取JSON", "因為要將資料翻譯成英文"], ansIdx: 1, src: "第八章 8.4 資料防禦性前處理", exp: "AI Agent 輸出可能帶有額外文字或格式差異，需透過 Code 節點清理並標準化欄位。" },
+      { id: 130, chapter: "第八章 AI驅動採購單自動建立流程", q: "Gmail Trigger 設定 Filters 的主要目的是什麼?", options: ["加快信件寄送速度", "自動刪除垃圾郵件", "增加信件附件容量", "避免一般郵件誤觸發流程"], ansIdx: 3, src: "第八章 8.2 觸發過濾器安全設定", exp: "設定 Filters 可限定特定條件的信件才觸發流程，避免一般無關郵件誤觸發。" },
+      { id: 131, chapter: "第八章 AI驅動採購單自動建立流程", q: "AI Agent1 的 Chat Model 連接點必須連接哪一個節點?", options: ["Gmail Trigger", "Ragic1", "Ollama Chat Model", "Code in JavaScript2"], ansIdx: 2, src: "第八章 8.3 Agent 大腦模型綁定配置", exp: "本案例連接的是 Ollama Chat Model 節點。" },
+      { id: 132, chapter: "第八章 AI驅動採購單自動建立流程", q: "在 Ragic1 節點中開啟 Show Subtables 的作用是什麼?", options: ["讓系統能讀取表單中的子表格資料", "隱藏商品價格資訊", "自動加密供應商資料", "自動建立新表單"], ansIdx: 0, src: "第八章 8.5 Ragic 子表格資料獲取配置", exp: "開啟 Show Subtables 可讓 Ragic 查詢時一併取得子表格中的多筆報價資料。" },
+      { id: 133, chapter: "第八章 AI驅動採購單自動建立流程", q: "Send a message1 使用 Reply 而非 Send 的主要好處是什麼?", options: ["回覆會保留在同一Email 對話串中", "可以節省 Gmail 儲存空間", "能夠自動加密信件", "可以略過收件者授權"], ansIdx: 0, src: "第八章 8.10 郵件回覆節點配置最佳實踐", exp: "使用 Reply 會保留在原本的 Email 對話串中，方便追蹤完整處理歷程。" },
+      { id: 134, chapter: "第八章 AI驅動採購單自動建立流程", q: "Code in JavaScript2中,為何要判斷價格需大於0且非 NaN ?", options: ["為了增加供應商數量", "為了自動計算稅額", "為了轉換貨幣單位", "為了排除無效價格或空白資料"], ansIdx: 3, src: "第八章 8.7 報價資料清洗條件", exp: "檢查價格 > 0 且非 NaN，可排除空白、零值或非數字等無效報價。" },
+      { id: 135, chapter: "第八章 AI驅動採購單自動建立流程", q: "若客戶訂購50個商品,目前庫存為18個,依本教學案例的邏輯,系統會建立的採購數量為何?", options: ["50", "18", "32", "68"], ansIdx: 2, src: "第八章 8.8 採購缺口數量計算邏輯", exp: "採購數量 = 訂購數量(50) - 目前庫存(18) = 32 個。" },
+      { id: 136, chapter: "第八章 AI驅動採購單自動建立流程", q: "若某商品所有供應商的價格欄位皆為空白,依程式邏輯 foundVendor 的值最可能為何?", options: ["true", "false", "空字串", "數字0"], ansIdx: 1, src: "第八章 8.7 查無有效供應商之例外處理", exp: "若沒有符合條件的有效供應商報價，foundVendor 會設為 false。" },
+      { id: 137, chapter: "第八章 AI驅動採購單自動建立流程", q: "假設商品編號為P00007、最低價廠商編號為V00004,子表格「商品採購編號」欄位會自動產生什麼值?", options: ["V00004-P00007", "P00007_V00004", "P00007V00004", "P00007-V00004"], ansIdx: 3, src: "第八章 8.9 採購單單號合成公式", exp: "依商品編號與廠商編號組合為「P00007-V00004」。" },
+      { id: 138, chapter: "第八章 AI驅動採購單自動建立流程", q: "在AI採購單自動建立流程中,要正確計算採購差額,最關鍵需要 AI Agent 準確擷取哪兩個欄位?", options: ["訂購數量與目前庫存數量", "客戶名稱與客戶 Email", "訂單日期與商品名稱", "供應商名稱與聯絡人"], ansIdx: 0, src: "第八章 8.3 採購缺口計算之核心變數", exp: "計算採購差額需要「訂購數量」與「目前庫存數量」。" },
+      { id: 139, chapter: "第八章 AI驅動採購單自動建立流程", q: "若企業希望在AI採購單自動建立流程中,僅處理主旨為「業務Agent 通知」的信件,應在何處設定?", options: ["AI Agent1 的 Prompt 欄位", "Ragic2 的 Entries 區塊", "Code in JavaScript2 的程式碼", "Gmail Trigger 的 Filters (subject 條件)"], ansIdx: 3, src: "第八章 8.2 觸發過濾器欄位配置", exp: "應在 Gmail Trigger 的 Filters 中針對 subject 設定條件。" },
+      { id: 140, chapter: "第八章 AI驅動採購單自動建立流程", q: "若最低價廠商編號為V00002,主表「廠商編號」欄位透過 vendorCode 變數會填入什麼?", options: ["商品編號", "採購數量", "V00002", "供應商聯絡人"], ansIdx: 2, src: "第八章 8.9 Ragic2 欄位對應賦值", exp: "vendorCode 為最低價廠商編號，故填入「V00002」。" },
+
+      { id: 141, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用Chatbot 應收發票查詢系統是建立在哪個平台上?", options: ["Ragic", "Ollama", "n8n", "Docker"], ansIdx: 2, src: "第九章 9.1 財務發票 Chatbot 架構概述", exp: "此 Chatbot 工作流程建立在 n8n 平台上。" },
+      { id: 142, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "整個查詢流程的起始觸發節點是哪一個?", options: ["When chat message received", "AI Agent", "Switch", "Respond to Chat"], ansIdx: 0, src: "第九章 9.2 對話觸發節點設定", exp: "聊天訊息觸發的起始節點為 When chat message received。" },
+      { id: 143, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者輸入中出現「其他」關鍵字時,invoiceType 會輸出為何?", options: ["other_invoice", "other_receivable", "product_receivable", "receivable_other"], ansIdx: 1, src: "第九章 9.3 AI Agent Prompt 意圖識別規則", exp: "出現「其他」關鍵字時，invoiceType 輸出為 other_receivable。" },
+      { id: 144, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者未指定日期時,系統預設的 startDate 為何?", options: ["2000/01/01", "1992/01/01", "2018/01/01", "1990/01/01"], ansIdx: 1, src: "第九章 9.3 預設日期區間防禦性設計", exp: "未指定日期時，預設 startDate 為 1992/01/01。" },
+      { id: 145, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者未指定日期時,系統預設的 endDate 為何?", options: ["2025/12/31", "2030/12/31", "2026/12/31", "2027/12/31"], ansIdx: 3, src: "第九章 9.3 預設日期區間防禦性設計", exp: "未指定日期時，預設 endDate 為 2027/12/31。" },
+      { id: 146, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "When chat message received 節點的 Response Mode 應設為何?", options: ["Using Response Nodes", "Immediately", "Last Node", "When Finished"], ansIdx: 0, src: "第九章 9.2 對話觸發器進階參數設定", exp: "需由後續 Respond to Chat 節點回覆訊息時，Response Mode 應設為 Using Response Nodes。" },
+      { id: 147, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "提供AI Agent 文字理解與判斷能力的是哪個節點?", options: ["Code in JavaScript", "Ollama Chat Model", "Switch", "Ragic"], ansIdx: 1, src: "第九章 9.3 Chatbot 大腦模型串接", exp: "本案例由 Ollama Chat Model 節點提供語言模型能力。" },
+      { id: 148, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "在AI Agent 之後加入 Code in JavaScript 節點的主要目的是?", options: ["清理輸出並轉成標準欄位", "呼叫語言模型", "直接查詢 Ragic", "回覆使用者訊息"], ansIdx: 0, src: "第九章 9.4 數據清洗與欄位標準化", exp: "清理 AI Agent 輸出格式並解析為標準欄位物件，供後續節點使用。" },
+      { id: 149, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "為何產品與其他應收發票需分別建立兩個 Respond to Chat 節點?", options: ["加快查詢速度", "分散伺服器負載", "兩表單欄位與子表結構不同", "避免使用者混淆"], ansIdx: 2, src: "第九章 9.1 回覆節點分流設計重點", exp: "產品應收與其他應收的 Ragic 表單欄位與子表結構不同，分開設定可正確對應各自欄位。" },
+      { id: 150, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者輸入「2018年的產品應收發票」,且系統採「含起始日、不含結束日」查詢時,系統轉換的查詢區間為?", options: ["2018/01/01到2018/12/31", "2018/01/01到2019/01/01", "2017/01/01到2018/01/01", "2018/06/01 到2019/06/01"], ansIdx: 1, src: "第九章 9.3 日期邊界解析規則", exp: "含起始日、不含結束日的年度查詢區間為 2018/01/01 到 2019/01/01。" },
+      { id: 151, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "Ragic 節點開啟 Show Subtables 的作用是?", options: ["加密查詢資料", "隱藏主表欄位", "同時讀取主表與明細資料", "只顯示總金額"], ansIdx: 2, src: "第九章 9.6 Ragic 子表格讀取設定", exp: "開啟 Show Subtables 可同時取得主表與子表格明細資料。" },
+      { id: 152, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "Switch 節點是依據哪一個欄位的值來進行分流?", options: ["startDate", "invoiceType", "intent", "endDate"], ansIdx: 1, src: "第九章 9.5 Switch 節點條件設定", exp: "Switch 節點依據 invoiceType 判斷發票類別進行分流。" },
+      { id: 153, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "若 When chat message received 未設為 Using Response Nodes,會造成?", options: ["AI Agent 無法啟動", "Switch 無法分流", "Respond to Chat 無法回傳結果", "Ragic 查不到資料"], ansIdx: 2, src: "第九章 9.2 節點設定注意事項與排錯", exp: "若未設為 Using Response Nodes，Respond to Chat 無法將結果回傳至聊天視窗。" },
+      { id: 154, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者輸入「幫我查今天的天氣」,流程最終會導向哪個節點?", options: ["Respond to Chat3", "Ragic1", "Ragic2", "AI Agent"], ansIdx: 0, src: "第九章 9.1 / 9.5 例外問題處理分支", exp: "與發票無關的查詢會導向例外處理分支 Respond to Chat3。" },
+      { id: 155, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者輸入「我要看產品應收發票」但未指定日期,查詢區間會是?", options: ["當年度1月到12月", "2018/01/01到2019/01/01", "1992/01/01到2027/12/31", "查詢失敗"], ansIdx: 2, src: "第九章 9.3 預設日期區間解析測試", exp: "未指定日期時套用預設區間 1992/01/01 到 2027/12/31。" },
+      { id: 156, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "若AI Agent 輸出內容包含 ```json 標記,由哪個節點負責移除?", options: ["Switch", "Code in JavaScript", "Ragic", "Respond to Chat"], ansIdx: 1, src: "第九章 9.4 JavaScript 格式清洗邏輯", exp: "由 Code in JavaScript 節點移除 Markdown 代碼塊標記以便解析 JSON。" },
+      { id: 157, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "其他應收發票 Ragic2 節點以哪個欄位作為日期篩選條件?", options: ["開立日期(3002119)", "開立日期(3002005)", "應收日期(3002119)", "開立日期(3002003)"], ansIdx: 0, src: "第九章 9.6 Ragic 查詢欄位 ID 配置", exp: "其他應收發票日期篩選對應欄位為開立日期(3002119)。" },
+      { id: 158, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "當產品應收發票查詢結果為0筆時,Respond to Chat1 會回覆?", options: ["系統忙碌中", "沒有任何發票", "查無符合條件的票據資料。", "請重新查詢"], ansIdx: 2, src: "第九章 9.7 Respond to Chat 回覆模板邏輯", exp: "查無資料時回覆「查無符合條件的票據資料。」。" },
+      { id: 159, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "使用者輸入「2018年其他應收」,最終由哪個節點整理並回覆結果?", options: ["Respond to Chat2", "Respond to Chat1", "Respond to Chat3", "Ragic2"], ansIdx: 0, src: "第九章 9.7 回覆節點路由分工", exp: "其他應收發票查詢結果由 Respond to Chat2 整理回覆。" },
+      { id: 160, chapter: "第九章 使用 Chatbot 自動查詢應收發票資料", q: "收款狀態欄位在回覆時,Ragic 中的\"Yes\"會被轉換顯示為?", options: ["未收款", "待收款", "收款中", "已收款"], ansIdx: 3, src: "第九章 9.7 表達式條件文字轉換", exp: "收款狀態為 \"Yes\" 時會轉換顯示為「已收款」。" },
+
+      { id: 161, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "關於能理解問題、規劃步驟並整合資訊的「代理型AI」英文為下列何者?", options: ["Generative AI", "Agentic AI", "Adaptive AI", "Autonomous AI"], ansIdx: 1, src: "第十章 10.1 代理型AI時代的決策挑戰", exp: "「代理型 AI」英文為 Agentic AI。" },
+      { id: 162, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "MCP的全名為下列何者?", options: ["Model Communication Protocol", "Multi-source Coordination Protocol", "Model Context Protocol", "Machine Connection Protocol"], ansIdx: 2, src: "第十章 10.6 MCP 作為代理與數據服務之橋接機制", exp: "MCP 全名為 Model Context Protocol。" },
+      { id: 163, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "Aralia 開放生態系中的「最小治理單位」稱為下列何者?", options: ["Data Planet(數據星球)", "Stellar(星系)", "Galaxy(星系群)", "Universe(宇宙)"], ansIdx: 0, src: "第十章 10.5 Aralia 開放數據生態系架構", exp: "Aralia 生態系中最小的治理單位是 Data Planet（數據星球）。" },
+      { id: 164, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "案例一所探討的觀光地點為下列何處?", options: ["陽明山國家公園", "太魯閣國家公園", "玉山國家公園", "墾丁國家公園"], ansIdx: 0, src: "第十章 10.7.1 案例一：降雨量與遊客流量決策分析", exp: "案例一探討的是陽明山國家公園降雨量與遊客流量關係。" },
+      { id: 165, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "案例一中2024年陽明山降雨量與遊客人次的相關係數約為何?", options: ["r = -0.589", "r = -0.201", "r = +0.201", "r = +0.500"], ansIdx: 1, src: "第十章 10.7.1 案例一數據分析結果", exp: "2024 年陽明山降雨量與遊客量相關係數約為 r = -0.201（弱負相關）。" },
+      { id: 166, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "Aralia 開放生態系目前已包含幾顆公開數據星球?", options: ["6顆", "8顆", "10顆", "12顆"], ansIdx: 3, src: "第十章 10.5 Aralia 生態系規模", exp: "Aralia 開放生態系目前包含 12 顆公開數據星球。" },
+      { id: 167, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "下列何者「不」屬於治理領域所提的FAIR原則?", options: ["Findable(可發現)", "Accessible (可存取)", "Reusable (可重複使用)", "Replicable (可複製)"], ansIdx: 3, src: "第十章 10.3 國際數據治理標準(FAIR 原則)", exp: "FAIR 原則包含 Findable、Accessible、Interoperable、Reusable，不包含 Replicable。" },
+      { id: 168, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "Aralia 三層式架構由小至大的順序為下列何者?", options: ["Galaxy → Stellar → Data Planet", "Stellar → Galaxy → Data Planet", "Data Planet → Stellar → Galaxy", "Data Planet → Galaxy → Stellar"], ansIdx: 2, src: "第十章 10.5 Aralia 三層式數據架構", exp: "由小到大依序為 Data Planet（數據星球）→ Stellar（星系）→ Galaxy（星系群）。" },
+      { id: 169, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "下列何者「不」屬於AI-Ready Data 的四大核心特徵?", options: ["結構一致性", "語意清晰性", "治理邊界明確", "中央集中式儲存"], ansIdx: 3, src: "第十章 10.2 AI-Ready Data 定義與特徵", exp: "AI-Ready Data 四大核心特徵為結構一致、語意清晰、治理邊界明確、可溯源，不含中央集中式儲存。" },
+      { id: 170, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "MCP 作為能力描述與呼叫機制,包含下列哪兩項核心功能?", options: ["資料壓縮與加密", "能力探索與能力呼叫", "資料清洗與聚合", "視覺化與報表生成"], ansIdx: 1, src: "第十章 10.6 MCP 核心架構機制", exp: "MCP 核心包含「能力探索」與「能力呼叫」。" },
+      { id: 171, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "Data Planet「自動販賣機」比喻所要傳達的訊息為下列何者?", options: ["使用者必須具備清洗數據的廚藝", "數據必須複製並轉移後使用", "使用者透過介面取得結果,不直接接觸原始數據", "商業價值來自於原始數據的售出"], ansIdx: 2, src: "第十章 10.5 數據星球運作理念與自動販賣機比喻", exp: "類似自動販賣機透過介面取得所需結果，不需直接接觸底層原始數據。" },
+      { id: 172, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "案例二2025年的分析涉及下列哪三個數據星球?", options: ["氣象、觀光、影視娛樂", "氣象、交通、零售", "經濟、文化、體育", "觀光、經濟、健康"], ansIdx: 0, src: "第十章 10.7.2 案例二跨領域數據整合分析", exp: "案例二分析涉及氣象、觀光與影視娛樂三個數據星球。" },
+      { id: 173, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "在傳統分析流程中,下列哪一項工作往往佔據大部分時間?", options: ["視覺化階段", "模型訓練", "數據清理與整備", "撰寫分析報告"], ansIdx: 2, src: "第十章 10.1 傳統數據分析之效率痛點", exp: "傳統資料分析流程中，數據清理與整備往往耗費最多時間。" },
+      { id: 174, chapter: "第十章 代理型 AI在AI-Ready 開放數據生態系中的決策支援應用", q: "請問代理型AI架構下「管理者」的角色如何轉變?", options: ["從蒐集者轉為問題設計者,從執行者轉為審查者", "從問題設計者轉為數據蒐集者", "從制度設計者退為純技術操作者", "從決策者退化為被動使用者"], ansIdx: 0, src: "第十章 10.8 管理者的角色轉變與數位領導力", exp: "管理者從資料蒐集者轉為問題設計者，從細節執行者轉為成果與決策的審查者。" }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    let stateQuestions = [];
+    let wrongOnly = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildShuffledQuestions() {
+      return shuffleArray(RAW_QUESTIONS).map((item) => {
+        const indexedOptions = item.options.map((text, idx) => ({ text, origIdx: idx }));
+        const shuffled = shuffleArray(indexedOptions);
+        let newCorrectLetter = "";
+
+        const shuffledOptions = shuffled.map((opt, idx) => {
+          const displayKey = LETTERS[idx];
+          if (opt.origIdx === item.ansIdx) newCorrectLetter = displayKey;
+          return { key: displayKey, text: opt.text };
+        });
+
+        return {
+          ...item,
+          shuffledOptions,
+          correctKey: newCorrectLetter,
+          userChoice: null,
+          graded: false,
+          isCorrect: null,
+          showAnswer: false
+        };
+      });
+    }
+
+    function initChapters() {
+      const select = document.getElementById("chapterFilter");
+      const chapters = [...new Set(RAW_QUESTIONS.map((q) => q.chapter))];
+      chapters.forEach((ch) => {
+        const count = RAW_QUESTIONS.filter((q) => q.chapter === ch).length;
+        const opt = document.createElement("option");
+        opt.value = ch;
+        opt.textContent = `${ch}（${count} 題）`;
+        select.appendChild(opt);
+      });
+    }
+
+    function getFilteredQuestions() {
+      const selectedChapter = document.getElementById("chapterFilter").value;
+      return stateQuestions.filter((q) => {
+        const matchChapter = selectedChapter === "ALL" || q.chapter === selectedChapter;
+        const matchWrong = !wrongOnly || (q.graded && !q.isCorrect);
+        return matchChapter && matchWrong;
+      });
+    }
+
+    function updateStats() {
+      const answeredCount = stateQuestions.filter((q) => q.userChoice !== null).length;
+      const gradedList = stateQuestions.filter((q) => q.graded);
+      const correctCount = gradedList.filter((q) => q.isCorrect).length;
+      document.getElementById("statsText").textContent =
+        `已作答：${answeredCount} / ${stateQuestions.length}｜已批改：${gradedList.length} 題（答對 ${correctCount} 題）`;
+    }
+
+    function render() {
+      const container = document.getElementById("quizContainer");
+      const list = getFilteredQuestions();
+      updateStats();
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-tip">${wrongOnly ? "目前篩選範圍內沒有已批改的錯題。" : "沒有符合條件的題目。"}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((q, idx) => {
+        let cardClass = "question-card";
+        if (q.graded) {
+          cardClass += q.isCorrect ? " correct" : " incorrect";
+        }
+
+        const optionsHtml = q.shuffledOptions.map((opt) => {
+          let optClass = "option-label";
+          if (q.graded || q.showAnswer) {
+            if (opt.key === q.correctKey) {
+              optClass += " opt-correct";
+            } else if (q.userChoice === opt.key && opt.key !== q.correctKey) {
+              optClass += " opt-wrong";
+            }
+          }
+          const checked = q.userChoice === opt.key ? "checked" : "";
+          return `
+            <label class="${optClass}">
+              <input type="radio" name="q_${q.id}" value="${opt.key}" ${checked} onchange="selectOption(${q.id}, '${opt.key}')" />
+              <span><strong>${opt.key}.</strong> ${escapeHtml(opt.text)}</span>
+            </label>
+          `;
+        }).join("");
+
+        const correctOptObj = q.shuffledOptions.find((o) => o.key === q.correctKey);
+        const statusPrefix = q.graded
+          ? (q.isCorrect ? "✅ 答對了！" : `❌ 答錯了（你的選項：${q.userChoice}）｜`)
+          : "";
+
+        return `
+          <article class="${cardClass}" id="card_${q.id}">
+            <div class="q-meta">
+              <span>第 ${idx + 1} 題（原題號：第 ${q.id} 題）</span>
+              <span class="q-chapter">${escapeHtml(q.chapter)}</span>
+            </div>
+            <div class="q-text">${escapeHtml(q.q)}</div>
+            <div class="options">${optionsHtml}</div>
+            <div class="q-actions">
+              <button class="btn-small" onclick="checkSingle(${q.id})">核對這題</button>
+              <button class="btn-small" onclick="toggleAnswer(${q.id})">${q.showAnswer ? "隱藏解析" : "看答案與解析"}</button>
+            </div>
+            <div class="answer-box ${q.showAnswer || q.graded ? "show" : ""}">
+              <div>${statusPrefix}<strong>正確答案：${q.correctKey}. ${escapeHtml(correctOptObj.text)}</strong></div>
+              <div class="explain-detail">${escapeHtml(q.exp)}</div>
+              <span class="source-tag">出處：${escapeHtml(q.src)}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function selectOption(id, key) {
+      const target = stateQuestions.find((q) => q.id === id);
+      if (!target) return;
+      target.userChoice = key;
+      target.graded = false;
+      target.isCorrect = null;
+      updateStats();
+    }
+
+    function checkSingle(id) {
+      const target = stateQuestions.find((q) => q.id === id);
+      if (!target) return;
+      if (!target.userChoice) {
+        target.showAnswer = true;
+        render();
+        return;
+      }
+      target.graded = true;
+      target.isCorrect = target.userChoice === target.correctKey;
+      target.showAnswer = true;
+      render();
+    }
+
+    function toggleAnswer(id) {
+      const target = stateQuestions.find((q) => q.id === id);
+      if (!target) return;
+      target.showAnswer = !target.showAnswer;
+      render();
+    }
+
+    function gradeVisible() {
+      getFilteredQuestions().forEach((q) => {
+        if (q.userChoice !== null) {
+          q.graded = true;
+          q.isCorrect = q.userChoice === q.correctKey;
+          q.showAnswer = true;
+        }
+      });
+      render();
+    }
+
+    function showAllAnswers() {
+      getFilteredQuestions().forEach((q) => {
+        q.showAnswer = true;
+      });
+      render();
+    }
+
+    function toggleWrongOnly() {
+      wrongOnly = !wrongOnly;
+      document.getElementById("wrongOnlyBtn").textContent = wrongOnly ? "顯示全部" : "只看錯題";
+      render();
+    }
+
+    function clearAnswers() {
+      stateQuestions.forEach((q) => {
+        q.userChoice = null;
+        q.graded = false;
+        q.isCorrect = null;
+        q.showAnswer = false;
+      });
+      wrongOnly = false;
+      document.getElementById("wrongOnlyBtn").textContent = "只看錯題";
+      render();
+    }
+
+    function applyFilter() {
+      render();
+    }
+
+    function shuffleAll(confirmIfAnswered = false) {
+      const hasAnswered = stateQuestions.some((q) => q.userChoice !== null);
+      if (confirmIfAnswered && hasAnswered && !confirm("重新洗牌會清除目前的作答與批改紀錄，確定要洗牌嗎？")) {
+        return;
+      }
+      wrongOnly = false;
+      document.getElementById("wrongOnlyBtn").textContent = "只看錯題";
+      stateQuestions = buildShuffledQuestions();
+      render();
+    }
+
+    initChapters();
+    stateQuestions = buildShuffledQuestions();
+    render();
+  </script>
+</body>
+</html>
